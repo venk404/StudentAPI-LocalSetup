@@ -5,7 +5,7 @@ import os
 
 
 load_dotenv()
-APP_PORT = os.getenv('APP_PORT')
+APP_PORT = os.getenv('APP_PORT', '8000')
 HOST = os.getenv('HOST', 'localhost')
 
 url = f"http://{HOST}:{APP_PORT}/"
