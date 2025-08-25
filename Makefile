@@ -7,6 +7,7 @@ VENV := venv
 IMAGE_NAME := venkateshtangaraj/restapi
 IMAGE_VERSION := v1.0.0
 DOCKER_NETWORK := dem
+MIGRATION_SERVICE=migration
 
 ifneq (,$(wildcard ./.env))
     include .env
@@ -77,22 +78,10 @@ else
 	fi
 endif
 
-apply-migrations: install
-	@echo "Ensuring migrations are applied..."
-ifeq ($(OS),Windows_NT)
-	@powershell -Command "$$result = docker-compose exec -T $(POSTGRES_HOST) psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -t -c \"$(CHECK_MIGRATIONS_QUERY)\"; if ($$result -match 'Schema exists') { Write-Host 'Skipping migrations' } else { . .\$(VENV)\Scripts\Activate.ps1; $(VENV)\Scripts\pyway migrate --config DB\Schemas\pyway.conf; Write-Host 'Migrations applied' }"
-else
-	@result=$$(docker-compose exec -T $(POSTGRES_HOST) psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -t -c $(CHECK_MIGRATIONS_QUERY)); \
-	if echo "$$result" | grep -q "Schema exists"; then \
-		echo "Skipping migrations"; \
-	else \
-		. $(VENV)/bin/activate; \
-		$(VENV)/bin/pyway migrate --config DB/Schemas/pyway.conf; \
-		echo "Migrations applied"; \
-	fi
-endif
-
-
+apply-migrations:
+	@echo "Running migrations..."
+	docker-compose up $(MIGRATION_SERVICE) -d	
+	@echo "Migrations completed successfully."
 
 # =======================
 # API handling
@@ -126,12 +115,11 @@ else
 	find . -type d -name "venv" -exec rm -rf {} +
 endif
 
-
-test:
+test:install
 ifeq ($(OS),Windows_NT)
-	$(VENV)\Scripts\python test/test.py
-else:
-	$(VENV)\bin\python test/test.py
+	$(VENV)\Scripts\python ./test/test.py
+else
+	$(VENV)/bin/python ./test/test.py
 endif
 
 .PHONY: all install check-db start-db check-migrations apply-migrations build-api run-api test down clean
