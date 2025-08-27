@@ -30,7 +30,8 @@ setup.sh
 1) Clone the repository:
 
 ```bash
-  git clone https://github.com/venk404/Assignment-3.git
+  git clone https://github.com/venk404/StudentAPI-LocalSetup.git
+  cd StudentApi-LocalSetup/
 ```
 2) Change the directory.
 
@@ -94,3 +95,14 @@ setup.sh
 ```bash
   http://127.0.0.1:8000/docs
 ```
+
+## Conclusions
+
+All the expectations have been met for **Milestone 3**:
+
+- ✅ Streamlined **one-click local development setup** for StudentAPI completed.  
+- ✅ Bash functions provided to **install required tools** if not already present.  
+- ✅ **Docker Compose** integration for API and dependent services implemented.  
+- ✅ **Makefile targets** created to start DB, apply migrations, build API, and run API container.  
+- ✅ **Automated workflow** ensures DB is running and migrations are applied before starting the API.  
+- ✅ Repository fully documented with **README.md
